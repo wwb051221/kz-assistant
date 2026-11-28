@@ -1038,8 +1038,8 @@
             row.dist.textContent = ''; row.name.textContent = '';
             continue;
           }
-          row.kind.textContent = c.kind;
-          row.kind.setAttribute('fill', c.kind === 'MSL' ? '#ff5cd2' : (c.kind === 'AIR' ? '#ff6b5e' : '#d8a95c'));
+          row.kind.textContent = c.kind === 'BASE' ? 'BASE' : c.kind;
+          row.kind.setAttribute('fill', c.col || (c.kind === 'MSL' ? '#ff5cd2' : (c.kind === 'AIR' ? '#ff6b5e' : (c.kind === 'GND' ? '#d8a95c' : '#7fd1ff'))));
           row.brg.textContent = ('00' + Math.round(c.brg) % 360).slice(-3) + '\u00b0';
           row.dist.textContent = (c.est ? '~' : '') +
             (c.dist > 1000 ? (c.dist / 1000).toFixed(1) + ' km' : Math.round(c.dist) + ' m');
@@ -1290,6 +1290,9 @@
     var angTxt = el('text', { x: 18, y: 46, 'font-size': 11,
       'font-family': 'WT Mono, Consolas, monospace', fill: '#8fa39a' }, svg);
     angTxt.textContent = '';
+    var ownTxt = el('text', { x: 300, y: 320, 'text-anchor': 'middle', 'font-size': 12,
+      'font-family': 'WT Mono, Consolas, monospace', fill: '#c7d2d9' }, svg);
+    ownTxt.textContent = '';
     function clear(g) { while (g.firstChild) g.removeChild(g.firstChild); }
 
     /* ---------------- 静态层（视角变化时重绘） ---------------- */
@@ -1447,6 +1450,9 @@
     return {
       set: function (C, V) {
         applyViewBox(false);
+        ownTxt.setAttribute('x', 300);
+        ownTxt.setAttribute('y', (cy + 34).toFixed(0));
+        ownTxt.textContent = (V && V.type && window.KZ && KZ.typeName) ? KZ.typeName(V.type) : '';
         var cv = (window.KZ && typeof KZ.mapConv === 'number') ? KZ.mapConv : -1;
         convTxt.setAttribute('x', 18);
         convTxt.setAttribute('y', (VBH - 10).toFixed(0));
@@ -1494,7 +1500,7 @@
           var d = cc.dist / 1000 / UNIT_KM;      // 真实比例，不做截断
           var dlt = (cc.brg - C.hdg) * Math.PI / 180;
           var bx = d * Math.sin(dlt), by = d * Math.cos(dlt);
-          var col = cc.kind === 'MSL' ? '#ff5cd2' : (cc.kind === 'AIR' ? '#ff6b5e' : (cc.kind === 'GND' ? '#d8a95c' : '#7fd1ff'));
+          var col = cc.col || (cc.kind === 'MSL' ? '#ff5cd2' : (cc.kind === 'AIR' ? '#ff6b5e' : (cc.kind === 'GND' ? '#d8a95c' : (cc.kind === 'SUR' ? '#7fd1ff' : '#cfd8dc'))));
           var lb = (cc.est ? '~' : '') +
             (cc.dist > 1000 ? (cc.dist / 1000).toFixed(1) + 'km' : Math.round(cc.dist) + 'm');
 

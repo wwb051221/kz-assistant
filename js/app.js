@@ -409,7 +409,9 @@
     for (var k = 0; k < list.length; k++) {
       var o = list[k];
       if (!o || o === self || typeof o.x !== 'number' || typeof o.y !== 'number') continue;
-      if (!isEnemyColor(o.color)) continue;
+      var _icRaw = String(o.icon || '');
+      var _isBase = /^respawn_base_/i.test(_icRaw);
+      if (!isEnemyColor(o.color) && !_isBase) continue;
       var dxm = (o.x - self.x) * W;
       var dym = (o.y - self.y) * H;
       var dist = Math.sqrt(dxm * dxm + dym * dym);
@@ -430,19 +432,23 @@
       else if (ty0 === 'ground_model') kind = 'GND';
       else if (ty0 === 'ship_model' || ty0 === 'ship') kind = 'SUR';
       else if (ty0 === 'airfield' || ty0 === 'bombing_point' || ty0 === 'defending_point') kind = 'GND';
+      if (_isBase) kind = 'BASE';
       var dir = 0;
       if (typeof o.dx === 'number' && typeof o.dy === 'number' && (o.dx || o.dy)) {
         dir = convAngle(mapAngle(o.dx, o.dy));
       }
-      // 过滤：默认只看飞机/导弹，地面与水面可各自开启
+      // 过滤：默认只看飞机/导弹，地面与水面可各自开启；重生点始终显示
       if ((kind === 'AIR' || kind === 'MSL') && !settings.fAir) continue;
       if (kind === 'GND' && !settings.fGnd) continue;
       if (kind === 'SUR' && !settings.fSur) continue;
 
+      var baseType = _isBase ? _icRaw.replace(/^respawn_base_/i, '').toLowerCase() : '';
+      var BASE_COL = { fighter: '#5ad7ff', bomber: '#ffd75a', tank: '#b98cff' };
       out.push({ brg: brg, dist: dist, kind: kind, icon: o.icon || '', type: o.type, dir: dir,
-                 est: !(mapScale > 0) });
+                 est: !(mapScale > 0), base: baseType,
+                 col: kind === 'BASE' ? (BASE_COL[baseType] || '#cfd8dc') : '' });
     }
-    var PRI = { MSL: 0, AIR: 1, GND: 2, SUR: 3 };
+    var PRI = { MSL: 0, AIR: 1, GND: 2, SUR: 3, BASE: 4 };
     out.sort(function (a, b) {
       var pa = PRI[a.kind], pb = PRI[b.kind];
       if (pa !== pb) return pa - pb;
