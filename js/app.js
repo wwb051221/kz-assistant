@@ -791,6 +791,64 @@
     il_28: 26, he_111: 12, ju_88: 12, do_217: 12, bf_109: 14, fw_190: 15,
     p_51: 15, p_47: 17, p_38: 13, a6m: 10, spitfire: 14, hurricane: 12, typhoon: 16
   };
+  /* 机型对照表：type → 显示名（本机） */
+  var MODEL_NAMES = {
+    // 喷气/现代（中美俄欧）
+    j_7: '歼-7', j_8: '歼-8', j_10: '歼-10', j_11: '歼-11', j_16: '歼-16', j_20: '歼-20',
+    jh_7: '歼轰-7', h_6: '轰-6',
+    f_4: 'F-4', f_5: 'F-5', f_8: 'F-8', f_14: 'F-14', f_15: 'F-15', f_16: 'F-16',
+    f_18: 'F/A-18', f_22: 'F-22', f_35: 'F-35', a_4: 'A-4', a_6: 'A-6', a_7: 'A-7', a_10: 'A-10',
+    av_8: 'AV-8B', harrier: '鹞式',
+    su_7: '苏-7', su_17: '苏-17', su_22: '苏-22', su_24: '苏-24', su_25: '苏-25',
+    su_27: '苏-27', su_30: '苏-30', su_33: '苏-33', su_34: '苏-34', su_35: '苏-35', su_39: '苏-39',
+    mig_15: '米格-15', mig_17: '米格-17', mig_19: '米格-19', mig_21: '米格-21',
+    mig_23: '米格-23', mig_25: '米格-25', mig_27: '米格-27', mig_29: '米格-29', mig_31: '米格-31',
+    tu_2: '图-2', tu_4: '图-4', tu_14: '图-14', tu_16: '图-16', tu_22: '图-22', tu_95: '图-95', tu_160: '图-160',
+    il_2: '伊尔-2', il_10: '伊尔-10', il_28: '伊尔-28', il_76: '伊尔-76',
+    b_17: 'B-17', b_24: 'B-24', b_25: 'B-25', b_29: 'B-29', b_52: 'B-52', b_52h: 'B-52H', b_57: 'B-57',
+    mirage: '幻影', rafale: '阵风', gripen: '鹰狮', typhoon: '台风', tornado: '狂风',
+    // 二战/螺旋桨
+    bf_109: 'Bf-109', fw_190: 'Fw-190', me_262: 'Me-262', he_111: 'He-111', ju_88: 'Ju-88', do_217: 'Do-217',
+    p_38: 'P-38', p_47: 'P-47', p_51: 'P-51', a6m: 'A6M 零战', ki_84: 'Ki-84', ki_43: 'Ki-43',
+    spitfire: '喷火', hurricane: '飓风', tempest: '暴风', yak_3: '雅克-3', yak_9: '雅克-9',
+    la_5: '拉-5', la_7: '拉-7', i_15: '伊-15', i_16: '伊-16',
+    // 地面载具（type 前缀是 tankModels/ 或 ussr/ 等）
+    cn_pgz_04a: 'PGZ-04A', cn_pgz_09: 'PGZ-09', cn_zlt_11: 'ZLT-11', cn_ztz_99: '99式',
+    us_m1: 'M1 艾布拉姆斯', us_m60: 'M60', us_m109: 'M109', us_hstvl: 'HSTV-L',
+    ussr_t_34: 'T-34', ussr_t_54: 'T-54', ussr_t_72: 'T-72', ussr_t_80: 'T-80',
+    ussr_bmp_2: 'BMP-2', ussr_2s6: '2S6 通古斯卡', ussr_zsu_23: 'ZSU-23-4',
+    ger_leopard: '豹式', ger_leopard_2: '豹2', ger_tiger: '虎式', ger_panther: '黑豹',
+    ger_gepard: '猎豹自行高炮',
+    // 舰船
+    uss_fletcher: '弗莱彻级', uss_iowa: '衣阿华级', ijn_fubuki: '吹雪级',
+    gb_tribal: '部族级', ussr_gnevny: '愤怒级'
+  };
+
+  /* 图标对照表：map_obj icon → 显示名（敌情） */
+  var ICON_NAMES = {
+    Fighter: '战斗机', Bomber: '轰炸机', Assault: '攻击机', Attacker: '攻击机',
+    Interceptor: '截击机', Helicopter: '直升机', UAV: '无人机', Torpedo: '鱼雷机',
+    SPAA: '自行高炮', Artillery: '火炮', AAA: '高炮', Howitzer: '榴弹炮',
+    MediumTank: '中型坦克', LightTank: '轻型坦克', HeavyTank: '重型坦克', Tank: '坦克',
+    IFV: '步战车', APC: '装甲运兵车', SAM: '地空导弹',
+    Frigate: '护卫舰', Destroyer: '驱逐舰', MissileDestroyer: '驱逐舰', Cruiser: '巡洋舰',
+    Battleship: '战列舰', Boat: '快艇', Submarine: '潜艇', Carrier: '航母',
+    bombing_point: '轰炸点', airfield: '机场',
+    respawn_base_fighter: '战机重生点', respawn_base_bomber: '轰炸机重生点', respawn_base_tank: '坦克重生点',
+    missile: '导弹', none: ''
+  };
+
+  function typeName(id) {
+    if (!id) return '';
+    var base = String(id).split('/').pop().toLowerCase();
+    return MODEL_NAMES[base] || base.replace(/_/g, ' ').toUpperCase();
+  }
+  function iconName(icon) {
+    if (!icon) return '';
+    var i = String(icon);
+    return ICON_NAMES[i] || (i === 'none' ? '' : i);
+  }
+
   function lookupThrust(type) {
     if (!type) return 0;
     var t = String(type).toLowerCase();
@@ -800,6 +858,8 @@
 
   /* 单发最大推力（kN），供发动机推力读数换算 */
   if (window.KZ) KZ.maxThrust = function () { return settings.maxThrust || 110; };
+  if (window.KZ) KZ.typeName = typeName;
+  if (window.KZ) KZ.iconName = iconName;
 
   var lastReadout = 0;
   function updateReadout(C, V) {
@@ -943,7 +1003,7 @@
     else if (CFG.mock) mode = 'DEMO';
     else mode = serverOk ? 'HANGAR' : 'STANDBY';
     $('badgeMode').textContent = mode;
-    $('acType').textContent = V.type ? String(V.type).replace(/_/g, ' ').toUpperCase() : '—';
+    $('acType').textContent = V.type ? typeName(V.type) : '—';
     var vm = settings.view || 'axes';
     $('v3note').textContent = vm === 'model'
       ? (KZ.t ? KZ.t('dragHint') : '拖动旋转 · 滚轮缩放 · 双击复位')

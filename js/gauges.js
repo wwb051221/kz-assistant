@@ -921,6 +921,9 @@
 
     /* ================= 态势（只显示游戏已点亮的目标） ================= */
     panel(300, 408, 292, 212, T('tactical'));
+    var tactOwn = el('text', { x: 444, y: 434, 'text-anchor': 'middle', 'font-size': 10,
+      'font-family': MONO, fill: '#7f8f7a' }, svg);
+    tactOwn.textContent = '';
     var rows = [];
     for (var ri = 0; ri < 5; ri++) {
       var ry = 462 + ri * 30;
@@ -1026,6 +1029,7 @@
         }
 
         /* --- 态势 --- */
+        if (tactOwn && V.type) tactOwn.textContent = (window.KZ && KZ.typeName) ? KZ.typeName(V.type) : V.type;
         var cs = (V && V.contacts) ? V.contacts : [];
         for (var i2 = 0; i2 < rows.length; i2++) {
           var row = rows[i2], c = cs[i2];
@@ -1039,7 +1043,8 @@
           row.brg.textContent = ('00' + Math.round(c.brg) % 360).slice(-3) + '\u00b0';
           row.dist.textContent = (c.est ? '~' : '') +
             (c.dist > 1000 ? (c.dist / 1000).toFixed(1) + ' km' : Math.round(c.dist) + ' m');
-          row.name.textContent = c.icon && c.icon !== 'none' ? c.icon : '';
+          var icn = (window.KZ && KZ.iconName) ? KZ.iconName(c.icon) : (c.icon || '');
+          row.name.textContent = icn;
         }
         noC.style.display = cs.length ? 'none' : 'block';
 
