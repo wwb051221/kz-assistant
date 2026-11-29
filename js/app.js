@@ -410,6 +410,9 @@
       var o = list[k];
       if (!o || o === self || typeof o.x !== 'number' || typeof o.y !== 'number') continue;
       if (!isEnemyColor(o.color)) continue;
+      // 不显示机场、出生点、轰炸点、防守点等地图标记
+      var _ic = String(o.icon || '');
+      if (/^(airfield|bombing_point|defending_point|respawn_base_)/i.test(_ic)) continue;
       var dxm = (o.x - self.x) * W;
       var dym = (o.y - self.y) * H;
       var dist = Math.sqrt(dxm * dxm + dym * dym);
@@ -791,6 +794,23 @@
     il_28: 26, he_111: 12, ju_88: 12, do_217: 12, bf_109: 14, fw_190: 15,
     p_51: 15, p_47: 17, p_38: 13, a6m: 10, spitfire: 14, hurricane: 12, typhoon: 16
   };
+  /* 敌方类别对照表：map_obj icon → 中文类别名（8111 无敌方具体型号，只有类别） */
+  var ICON_NAMES = {
+    Fighter: '战斗机', Bomber: '轰炸机', Assault: '攻击机', Attacker: '攻击机',
+    Interceptor: '截击机', Helicopter: '直升机', UAV: '无人机', Torpedo: '鱼雷机',
+    SPAA: '自行高炮', Artillery: '火炮', AAA: '高炮', Howitzer: '榴弹炮',
+    MediumTank: '中型坦克', LightTank: '轻型坦克', HeavyTank: '重型坦克', Tank: '坦克',
+    IFV: '步战车', APC: '装甲运兵车', SAM: '地空导弹',
+    Frigate: '护卫舰', Destroyer: '驱逐舰', MissileDestroyer: '驱逐舰', Cruiser: '巡洋舰',
+    Battleship: '战列舰', Boat: '快艇', Submarine: '潜艇', Carrier: '航母',
+    missile: '导弹', none: ''
+  };
+  function iconName(icon) {
+    if (!icon) return '';
+    var i = String(icon);
+    return ICON_NAMES[i] || (i === 'none' ? '' : i);
+  }
+
   function lookupThrust(type) {
     if (!type) return 0;
     var t = String(type).toLowerCase();
@@ -800,6 +820,7 @@
 
   /* 单发最大推力（kN），供发动机推力读数换算 */
   if (window.KZ) KZ.maxThrust = function () { return settings.maxThrust || 110; };
+  if (window.KZ) KZ.iconName = iconName;
 
   var lastReadout = 0;
   function updateReadout(C, V) {

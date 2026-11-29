@@ -1039,7 +1039,8 @@
           row.brg.textContent = ('00' + Math.round(c.brg) % 360).slice(-3) + '\u00b0';
           row.dist.textContent = (c.est ? '~' : '') +
             (c.dist > 1000 ? (c.dist / 1000).toFixed(1) + ' km' : Math.round(c.dist) + ' m');
-          row.name.textContent = c.icon && c.icon !== 'none' ? c.icon : '';
+          var icn = (window.KZ && KZ.iconName) ? KZ.iconName(c.icon) : (c.icon || '');
+          row.name.textContent = icn;
         }
         noC.style.display = cs.length ? 'none' : 'block';
 
@@ -1490,7 +1491,8 @@
           var dlt = (cc.brg - C.hdg) * Math.PI / 180;
           var bx = d * Math.sin(dlt), by = d * Math.cos(dlt);
           var col = cc.kind === 'MSL' ? '#ff5cd2' : (cc.kind === 'AIR' ? '#ff6b5e' : (cc.kind === 'GND' ? '#d8a95c' : '#7fd1ff'));
-          var lb = (cc.est ? '~' : '') +
+          var icn3 = (window.KZ && KZ.iconName) ? KZ.iconName(cc.icon) : '';
+          var lb = (icn3 ? icn3 + ' ' : '') + (cc.est ? '~' : '') +
             (cc.dist > 1000 ? (cc.dist / 1000).toFixed(1) + 'km' : Math.round(cc.dist) + 'm');
 
           var P0 = pj([bx, by, 0]);
