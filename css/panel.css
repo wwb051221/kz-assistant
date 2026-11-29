@@ -1004,3 +1004,72 @@ body.ui-light .v3-readout .rrow b{ color:#1d2327; }
 .oblique svg{ width:100%; height:100%; display:block; }
 #view3d.model-on .oblique{ display:none; }
 #view3d.model-on .v3-readout{ display:flex; }
+
+/* ============================================================
+   地面/舰船模式面板（debug v2.0）
+   ============================================================ */
+#gauges .ground{
+  padding: 26px 30px;
+  font-family: 'WT Mono', Consolas, monospace;
+  color: #c9d6de;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+#gauges .g-head{
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid #24313a;
+  padding-bottom: 14px;
+}
+#gauges .g-name{
+  font-size: 30px;
+  font-weight: 700;
+  color: #eef4f8;
+  letter-spacing: 1px;
+}
+#gauges .g-badge{
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: #7f939f;
+  padding: 4px 12px;
+  border: 1px solid #2c3a44;
+  border-radius: 4px;
+}
+#gauges .g-badge.live{ color: #57ff6e; border-color: #2e5a38; }
+#gauges .g-big{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+#gauges .g-cell{
+  background: #0b1014;
+  border: 1px solid #202b33;
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#gauges .g-cell label{
+  font-size: 12px;
+  color: #6f8390;
+  letter-spacing: 1px;
+}
+#gauges .g-cell b{
+  font-size: 30px;
+  font-weight: 700;
+  color: #ffcf87;
+}
+#gauges .g-cell b.on{ color: #57ff6e; }
+#gauges .g-cell b.bad{ color: #ff6b5e; }
+#gauges .g-cell b.warn{ color: #ffcf87; }
+#gauges .g-grid{
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+#gauges .g-grid .g-cell b{ font-size: 22px; }

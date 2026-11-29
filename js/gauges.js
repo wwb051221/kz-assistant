@@ -1597,6 +1597,85 @@
     };
   }
 
+  /* ============================================================
+     地面/舰船模式面板（陆战/海战，/state 无效时用 /indicators）
+     ============================================================ */
+  function makeGroundPanel(host) {
+    host.innerHTML = '';
+    function mk(tag, cls, parent) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (parent) parent.appendChild(e);
+      return e;
+    }
+    var root = mk('div', 'ground', host);
+
+    var head = mk('div', 'g-head', root);
+    var nameEl = mk('span', 'g-name', head);
+    var badgeEl = mk('span', 'g-badge', head);
+
+    var big = mk('div', 'g-big', root);
+    function cell(parent, label) {
+      var c = mk('div', 'g-cell', parent);
+      mk('label', '', c).textContent = label;
+      var b = mk('b', '', c); b.textContent = '—';
+      return b;
+    }
+    var spdEl = cell(big, '速度');
+    var gearEl = cell(big, '档位');
+    var rpmEl = cell(big, '转速');
+
+    var grid = mk('div', 'g-grid', root);
+    function statusCell(parent, label) {
+      var c = mk('div', 'g-cell', parent);
+      mk('label', '', c).textContent = label;
+      var b = mk('b', '', c); b.textContent = '—';
+      return b;
+    }
+    var stabEl = statusCell(grid, '稳定器');
+    var barEl = statusCell(grid, '炮管');
+    var vdrEl = statusCell(grid, '高低机');
+    var hdrEl = statusCell(grid, '方向机');
+    var ammoEl = statusCell(grid, '弹药(首)');
+    var crewEl = statusCell(grid, '车组');
+    var lwsEl = statusCell(grid, 'LWS');
+    var ircmEl = statusCell(grid, 'IRCM');
+    var cruEl = statusCell(grid, '巡航');
+    var dirEl = statusCell(grid, '行进方向');
+
+    function okBad(el, ok, onTxt, offTxt) {
+      el.textContent = ok ? onTxt : offTxt;
+      el.className = ok ? 'on' : (offTxt ? 'bad' : '');
+    }
+
+    return {
+      update: function (C, V, connected) {
+        var g = V.g || {};
+        var tname = (window.KZ && KZ.typeName) ? KZ.typeName(V.type) : String(V.type || '').split('/').pop().replace(/_/g, ' ').toUpperCase();
+        nameEl.textContent = tname || '—';
+        badgeEl.textContent = V.vehicle === 'ship' ? 'SHIP' : 'TANK';
+        badgeEl.className = 'g-badge ' + (connected ? 'live' : '');
+
+        spdEl.textContent = Math.round(g.speed || 0);
+        gearEl.textContent = (g.gear !== undefined && g.gear !== null) ? String(g.gear) : (g.gearNeutral ? 'N' : '—');
+        rpmEl.textContent = Math.round(g.rpm || 0);
+
+        // 稳定器：ind.stabilizer 可能是 0/1 或 'off'/'on'
+        var stabOn = g.stabilizer === true || g.stabilizer === 1 || g.stabilizer === 'on' || g.stabilizer === 'ON';
+        okBad(stabEl, stabOn, 'ON', 'OFF');
+        okBad(barEl, !g.barrelDead, 'OK', '损坏');
+        okBad(vdrEl, !g.vDriveBroken, 'OK', '损坏');
+        okBad(hdrEl, !g.hDriveBroken, 'OK', '损坏');
+        ammoEl.textContent = (g.ammo !== undefined && g.ammo !== null) ? g.ammo : '—';
+        crewEl.textContent = (g.crewTotal ? (g.crewCur + '/' + g.crewTotal) : (g.crewCur || '—'));
+        lwsEl.className = g.lws ? 'warn' : ''; lwsEl.textContent = g.lws ? '告警' : '—';
+        ircmEl.className = g.ircm ? 'on' : ''; ircmEl.textContent = g.ircm ? 'ON' : '—';
+        cruEl.className = g.cruise ? 'on' : ''; cruEl.textContent = g.cruise ? 'ON' : '—';
+        dirEl.textContent = g.drivingMode || '—';
+      }
+    };
+  }
+
   global.Gauges = {
     makeDial: makeDial,
     makeCompass: makeCompass,
@@ -1611,6 +1690,7 @@
     makeWideMFD: makeWideMFD,
     makeAttScope: makeAttScope,
     makeOblique: makeOblique,
+    makeGroundPanel: makeGroundPanel,
     fmt: f
   };
 })(window);

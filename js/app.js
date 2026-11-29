@@ -12,6 +12,7 @@
     api: qs.get('api') || localStorage.getItem('wt-panel-api') || 'http://localhost:8111',
     pollMs: 120,
     mock: qs.has('mock'),
+    ground: qs.has('ground'),
     fixed: (function () {
       var f = qs.get('fixed');
       if (!f) return null;
@@ -67,7 +68,8 @@
     rpm: [0, 0, 0, 0, 0, 0, 0, 0], thr: [0, 0, 0, 0, 0, 0, 0, 0], engCount: 1,
     pitch: 0, roll: 0, hdg: 0,
     gear: 0, gearPct: null, gearSrc: null, gears: null, flaps: 0, brake: 0,
-    valid: false, type: '', attSrc: '', trk: -1, trkAt: 0, mock: false, contacts: []
+    valid: false, type: '', attSrc: '', trk: -1, trkAt: 0, mock: false, contacts: [],
+    vehicle: 'air', g: null
   };
   var C = JSON.parse(JSON.stringify(V));
 
@@ -280,6 +282,32 @@
       var omega = n(ind.turn, 0);
       V.roll = clamp(Math.atan(omega * Math.PI / 180 * vMs / 9.81) * 180 / Math.PI, -75, 75);
       V.attSrc = 'EST';
+    }
+
+    // 地面/舰船载具检测与字段捕获（/state 无效时仍可用 /indicators）
+    var _tv = String(V.type || '').toLowerCase();
+    V.vehicle = /tankModels\//.test(_tv) ? 'tank' : (/ship/i.test(_tv) ? 'ship' : 'air');
+    if (V.vehicle !== 'air') {
+      V.g = V.g || {};
+      var g = V.g;
+      if (typeof ind.speed !== 'undefined') g.speed = n(ind.speed, 0);
+      if (typeof ind.rpm !== 'undefined') g.rpm = n(ind.rpm, 0);
+      if (typeof ind.gear !== 'undefined') g.gear = ind.gear;
+      if (typeof ind.gear_neutral !== 'undefined') g.gearNeutral = !!ind.gear_neutral;
+      if (typeof ind.stabilizer !== 'undefined') g.stabilizer = ind.stabilizer;
+      if (typeof ind.barrel_dead !== 'undefined') g.barrelDead = !!ind.barrel_dead;
+      if (typeof ind.v_drive_broken !== 'undefined') g.vDriveBroken = !!ind.v_drive_broken;
+      if (typeof ind.h_drive_broken !== 'undefined') g.hDriveBroken = !!ind.h_drive_broken;
+      if (typeof ind.h_drive_dead !== 'undefined' && ind.h_drive_dead) g.hDriveBroken = true;
+      if (typeof ind.lws !== 'undefined') g.lws = !!ind.lws;
+      if (typeof ind.ircm !== 'undefined') g.ircm = !!ind.ircm;
+      if (typeof ind.first_stage_ammo !== 'undefined') g.ammo = n(ind.first_stage_ammo, 0);
+      if (typeof ind.crew_current !== 'undefined') g.crewCur = n(ind.crew_current, 0);
+      if (typeof ind.crew_total !== 'undefined') g.crewTotal = n(ind.crew_total, 0);
+      if (typeof ind.cruise_control !== 'undefined') g.cruise = !!ind.cruise_control;
+      if (typeof ind.driving_direction_mode !== 'undefined') g.drivingMode = ind.driving_direction_mode;
+      if (typeof ind.gunner_state !== 'undefined') g.gunnerState = ind.gunner_state;
+      if (typeof ind.driver_state !== 'undefined') g.driverState = ind.driver_state;
     }
     return true;
   }
@@ -502,6 +530,21 @@
     mockT += dt;
     var t = mockT;
     V.mock = true;
+    if (CFG.ground) {
+      V.valid = false;
+      V.vehicle = 'tank';
+      V.type = 'tankModels/cn_pgz_04a';
+      V.g = V.g || {};
+      V.g.speed = 34 + 12 * Math.sin(t * 0.4);
+      V.g.rpm = 1800 + 500 * Math.sin(t * 0.3);
+      V.g.gear = 3; V.g.gearNeutral = false;
+      V.g.stabilizer = true; V.g.barrelDead = false;
+      V.g.vDriveBroken = false; V.g.hDriveBroken = false;
+      V.g.lws = (Math.sin(t * 1.1) > 0.7); V.g.ircm = false;
+      V.g.ammo = 120; V.g.crewCur = 3; V.g.crewTotal = 4;
+      V.g.cruise = false; V.g.drivingMode = 'FWD';
+      return;
+    }
     V.valid = true;
     V.type = 'demo_f16';
     V.hdg = (t * 6) % 360;
@@ -846,6 +889,22 @@
     themeApi = Themes.build(id, $('gauges'));
   }
 
+  /* 车辆模式：地面/舰船时切换到地面面板，回到飞机时恢复主题 */
+  var lastVehicle = 'air';
+  function syncVehicleMode() {
+    if (V.vehicle === lastVehicle) return;
+    lastVehicle = V.vehicle;
+    var host = $('gauges');
+    if (V.vehicle === 'air') {
+      applyTheme(settings.theme || 'wide');
+    } else {
+      host.className = '';
+      themeApi = (window.Gauges && Gauges.makeGroundPanel)
+        ? Gauges.makeGroundPanel(host)
+        : themeApi;
+    }
+  }
+
   /* 布局：自动 / 左右 / 上下 / 仅仪表 / 仅 3D */
   function applyLayoutMode(m) {
     settings.layout = m;
@@ -959,8 +1018,11 @@
     $('badgeAtt').textContent = 'AHRS ' + (V.attSrc || '—');
     $('badgeAtt').className = 'badge ' + (V.attSrc === 'GAME' ? 'live' : V.attSrc ? 'est' : '');
 
+    syncVehicleMode();
     var mode;
-    if (V.valid) mode = C.ias > 30 ? 'AIRBORNE' : 'GROUND';
+    if (V.vehicle === 'tank') mode = 'TANK';
+    else if (V.vehicle === 'ship') mode = 'SHIP';
+    else if (V.valid) mode = C.ias > 30 ? 'AIRBORNE' : 'GROUND';
     else if (CFG.mock) mode = 'DEMO';
     else mode = serverOk ? 'HANGAR' : 'STANDBY';
     $('badgeMode').textContent = mode;
