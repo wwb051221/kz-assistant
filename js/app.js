@@ -287,7 +287,11 @@
 
     // 地面/舰船载具检测与字段捕获（/state 无效时仍可用 /indicators）
     var _tv = String(V.type || '').toLowerCase();
-    V.vehicle = /tankModels\//.test(_tv) ? 'tank' : (/ship/i.test(_tv) ? 'ship' : 'air');
+    var _gf = typeof ind.speed !== 'undefined' || typeof ind.stabilizer !== 'undefined' ||
+              typeof ind.barrel_dead !== 'undefined' || typeof ind.crew_total !== 'undefined';
+    if (/tankModels\//.test(_tv) || _gf) V.vehicle = 'tank';
+    else if (/ship/i.test(_tv)) V.vehicle = 'ship';
+    else V.vehicle = 'air';
     if (V.vehicle !== 'air') {
       V.g = V.g || {};
       var g = V.g;
@@ -598,8 +602,8 @@
 
   function setModelLabel(txt) {
     modelLabel = txt;
-    $('modelName').textContent = txt;
-    $('modelTag').textContent = 'MODEL · ' + (txt === '内置机模' ? 'BUILT-IN' : txt.toUpperCase());
+    var mn = $('modelName'); if (mn) mn.textContent = txt;
+    var mt = $('modelTag'); if (mt) mt.textContent = 'MODEL · ' + (txt === '内置机模' ? 'BUILT-IN' : txt.toUpperCase());
   }
 
   function loadModelUrl(url, label) {
@@ -610,6 +614,7 @@
   }
 
   function initModel() {
+    return;   // 3D 模型选项已移除，不再加载机模
     if (qs.get('model')) { loadModelUrl(qs.get('model')); return; }
 
     fetch('models/manifest.json', { cache: 'no-store' }).then(function (r) {
@@ -668,10 +673,10 @@
 
   function syncSettingsUi() {
     markSeg('setTheme', settings.theme, 'data-v');
-    $('modelYaw').value = settings.modelYaw;
-    $('modelYawV').textContent = Math.round(settings.modelYaw) + '°';
-    $('modelScale').value = settings.modelScale;
-    $('modelScaleV').textContent = settings.modelScale.toFixed(2) + '×';
+    var _my = $('modelYaw'); if (_my) _my.value = settings.modelYaw;
+    var _myv = $('modelYawV'); if (_myv) _myv.textContent = Math.round(settings.modelYaw) + '°';
+    var _ms = $('modelScale'); if (_ms) _ms.value = settings.modelScale;
+    var _msv = $('modelScaleV'); if (_msv) _msv.textContent = settings.modelScale.toFixed(2) + '×';
     markSeg('setSensor', settings.sensor || 'tgp', 'data-v');
     markSeg('setLayout', settings.layout || 'auto', 'data-v');
     markSeg('setModel3D', settings.view || 'axes', 'data-v');
@@ -690,7 +695,7 @@
     markSeg('setLang', settings.lang || 'zh', 'data-v');
     markSeg('setUi', settings.ui || 'dark', 'data-v');
     $('btnScale').classList.toggle('on', !!settings.scale);
-    $('modelName').textContent = modelLabel;
+    var _mn = $('modelName'); if (_mn) _mn.textContent = modelLabel;
   }
 
   function bindSettings() {
@@ -705,7 +710,8 @@
       markSeg('setTheme', b.dataset.v, 'data-v');
     });
 
-    $('modelSelect').addEventListener('change', function (e) {
+    var _msel = $('modelSelect');
+    if (_msel) _msel.addEventListener('change', function (e) {
       if (!e.target.value) return;
       settings.modelFile = e.target.value;
       saveSettings();
@@ -718,7 +724,8 @@
     $('btnResetView').addEventListener('click', function () {
       if (Attitude3D.resetView) Attitude3D.resetView();
     });
-    $('btnResetModel').addEventListener('click', function () {
+    var _brm = $('btnResetModel');
+    if (_brm) _brm.addEventListener('click', function () {
       settings.modelYaw = 0; settings.modelScale = 1;
       if (Attitude3D.applyUserTransform) Attitude3D.applyUserTransform();
       saveSettings(); syncSettingsUi();
@@ -795,8 +802,9 @@
       var b = e.target.closest ? e.target.closest('button') : null;
       if (b && b.dataset.v) applySensor(b.dataset.v);
     });
-    $('btnModel').addEventListener('click', function () { $('fileModel').click(); });
-    $('fileModel').addEventListener('change', function (e) {
+    var _bm = $('btnModel'), _fm = $('fileModel');
+    if (_bm && _fm) _bm.addEventListener('click', function () { _fm.click(); });
+    if (_fm) _fm.addEventListener('change', function (e) {
       var f = e.target.files && e.target.files[0];
       if (!f) return;
       if (modelBlobUrl) URL.revokeObjectURL(modelBlobUrl);
@@ -804,15 +812,17 @@
       loadModelUrl(modelBlobUrl, f.name);
     });
 
-    $('modelYaw').addEventListener('input', function (e) {
+    var _my2 = $('modelYaw');
+    if (_my2) _my2.addEventListener('input', function (e) {
       settings.modelYaw = parseFloat(e.target.value) || 0;
-      $('modelYawV').textContent = Math.round(settings.modelYaw) + '°';
+      var _myv2 = $('modelYawV'); if (_myv2) _myv2.textContent = Math.round(settings.modelYaw) + '°';
       applyModelTransform();
       saveSettings();
     });
-    $('modelScale').addEventListener('input', function (e) {
+    var _ms2 = $('modelScale');
+    if (_ms2) _ms2.addEventListener('input', function (e) {
       settings.modelScale = parseFloat(e.target.value) || 1;
-      $('modelScaleV').textContent = settings.modelScale.toFixed(2) + '×';
+      var _msv2 = $('modelScaleV'); if (_msv2) _msv2.textContent = settings.modelScale.toFixed(2) + '×';
       applyModelTransform();
       saveSettings();
     });
@@ -918,6 +928,7 @@
   }
   function syncVehicleMode() {
     var ev = effectiveVehicle();
+    if (window.KZ) KZ.vehicle = ev;
     if (ev === lastVehicle) return;
     lastVehicle = ev;
     var host = $('gauges');
@@ -947,12 +958,12 @@
   var obliqueApi = null;
 
   function applyModelView(mode) {
-    var m = (mode === 'model' || mode === 'scope' || mode === 'axes') ? mode : 'axes';
+    var m = 'axes';                     // 只保留坐标系
     settings.view = m;
-    settings.showModel = (m === 'model');
+    settings.showModel = false;
     var v = $('view3d');
     v.classList.remove('scope-on', 'axes-on', 'model-on');
-    v.classList.add(m === 'model' ? 'model-on' : (m === 'scope' ? 'scope-on' : 'axes-on'));
+    v.classList.add('axes-on');
     markSeg('setModel3D', m, 'data-v');
     saveSettings();
   }
@@ -1021,10 +1032,8 @@
     C.hdg = (C.hdg + dh * (1 - Math.exp(-dt / 0.16)) + 360) % 360;
 
     updateCalc(C, V);
-    var view = settings.view || 'axes';
-    if (view === 'model') Attitude3D.set(C.pitch, C.roll, C.hdg, C.aoa, C.aos);
-    if (view === 'scope' && attScope) attScope.set(C, V);
-    if (view === 'axes' && obliqueApi) obliqueApi.set(C, V);
+    var view = 'axes';                 // 只保留坐标系
+    if (obliqueApi) obliqueApi.set(C, V);
     updateReadout(C, V);
     if (settings.scale) bankScale.set(C.roll);
     if (themeApi) themeApi.update(C, V, connected);
@@ -1054,10 +1063,7 @@
     else mode = serverOk ? 'HANGAR' : 'STANDBY';
     $('badgeMode').textContent = mode;
     $('acType').textContent = V.type ? String(V.type).replace(/_/g, ' ').toUpperCase() : '—';
-    var vm = settings.view || 'axes';
-    $('v3note').textContent = vm === 'model'
-      ? (KZ.t ? KZ.t('dragHint') : '拖动旋转 · 滚轮缩放 · 双击复位')
-      : (vm === 'axes' ? '斜二测 · OBLIQUE' : 'ATTITUDE');
+    $('v3note').textContent = '斜二测 · OBLIQUE';
   }
 
   /* ============================================================

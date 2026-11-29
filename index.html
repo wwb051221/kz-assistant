@@ -130,32 +130,13 @@
       </div>
 
       <div class="set-row">
-        <label data-i18n="modelL">3D 机模</label>
+        <label data-i18n="viewL">3D 视图</label>
         <div class="col">
           <div class="seg" id="setModel3D" style="margin-bottom:6px">
             <button data-v="axes" data-i18n="mAxes">坐标系</button>
-            <button data-v="scope" data-i18n="mScope">姿态球</button>
-            <button data-v="model" data-i18n="mModel">3D 模型</button>
           </div>
           <div class="seg" style="margin-bottom:6px">
             <button id="btnResetView">复位视角</button>
-            <button id="btnResetModel">重置模型</button>
-          </div>
-          <div class="fileline">
-            <select id="modelSelect" class="sel"><option value="">—</option></select>
-            <button id="btnModel" class="btn" data-i18n="modelLocal">本地文件…</button>
-            <span id="modelName" class="mname">—</span>
-            <input type="file" id="fileModel" accept=".glb,.gltf,.obj" hidden>
-          </div>
-          <div class="slider">
-            <span>朝向</span>
-            <input type="range" id="modelYaw" min="-180" max="180" step="5" value="0">
-            <b id="modelYawV">0°</b>
-          </div>
-          <div class="slider">
-            <span>大小</span>
-            <input type="range" id="modelScale" min="0.4" max="2" step="0.05" value="1">
-            <b id="modelScaleV">1.00×</b>
           </div>
         </div>
       </div>

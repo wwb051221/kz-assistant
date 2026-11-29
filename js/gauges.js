@@ -1467,7 +1467,9 @@
         convTxt.textContent = cv >= 0 ? '\u65b9\u4f4d\u7ea6\u5b9a ' + 'ABCD'.charAt(cv) : '';              // 尺寸变化时自动重算（保证居中与放大）
         var rk = (window.KZ && KZ.rangeKm) ? KZ.rangeKm : 200;
         if (rk !== lastRange) { lastRange = rk; drawStatic(); dirty = true; }
-        var _gr = !!(V && V.vehicle && V.vehicle !== 'air');
+        var _gr = false;
+        if (window.KZ && KZ.vehicle) _gr = KZ.vehicle !== 'air';
+        else if (V && V.vehicle) _gr = V.vehicle !== 'air';
         if (_gr !== isGround) { isGround = _gr; drawStatic(); dirty = true; }
         var now = performance.now();
         var cs0 = (V && V.contacts) ? V.contacts : [];
