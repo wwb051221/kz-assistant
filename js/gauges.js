@@ -1291,6 +1291,7 @@
     /* ---------------- 静态层（视角变化时重绘） ---------------- */
     var UNIT_KM = 50;                        // 1 单位 = ? km（由量程/4 决定）
     var lastRange = -1;
+    var isGround = false;                   // 地面模式：原点画坦克而非飞机
 
     function drawStatic() {
       clear(staticG);
@@ -1348,6 +1349,22 @@
         var s2 = pts.map(function (v) { var P = pj(v); return P[0].toFixed(1) + ',' + P[1].toFixed(1); }).join(' ');
         el('polygon', { points: s2, fill: fill, stroke: stroke, 'stroke-width': w || 1, 'stroke-linejoin': 'round' }, staticG);
       }
+      if (isGround) {
+        // 坦克（顶视图，机头方向 = +Y）
+        function rect3(x0, y0, x1, y1, fill, stroke, z) {
+          poly([[x0, y0, z || 0], [x1, y0, z || 0], [x1, y1, z || 0], [x0, y1, z || 0]], fill, stroke, 1.2);
+        }
+        // 两条履带
+        rect3(-0.72, -0.60, -0.44, 0.55, '#4a545b', '#333c42');
+        rect3(0.44, -0.60, 0.72, 0.55, '#4a545b', '#333c42');
+        // 车体
+        rect3(-0.44, -0.56, 0.44, 0.26, '#7a868e', '#4a555c');
+        // 炮塔（略抬高）
+        poly([[0, -0.02, 0.10], [0.30, 0.08, 0.10], [0.30, 0.26, 0.10], [-0.30, 0.26, 0.10], [-0.30, 0.08, 0.10]],
+             '#8a979f', '#4a555c', 1.2);
+        // 炮管（朝 +Y）
+        seg([0, 0.16, 0.12], [0, 0.98, 0.12], '#3f4a50', 2.6, null, staticG);
+      } else {
       poly([[0, 0.16, 0], [0.95, -0.05, 0], [0.95, -0.16, 0], [0, -0.06, 0],
             [-0.95, -0.16, 0], [-0.95, -0.05, 0]], '#c7d2d9', '#8b979e', 1.2);
       poly([[0, 0.86, 0], [0.10, 0.30, 0], [0.10, -0.62, 0], [-0.10, -0.62, 0],
@@ -1355,6 +1372,7 @@
       poly([[0, -0.42, 0], [0.42, -0.62, 0], [0.42, -0.70, 0], [0, -0.60, 0],
             [-0.42, -0.70, 0], [-0.42, -0.62, 0]], '#bfcad1', '#8b979e', 1.1);
       poly([[0, -0.34, 0], [0, -0.62, 0.30], [0, -0.72, 0.30], [0, -0.60, 0]], '#9fb0ba', '#8b979e', 1.1);
+      }
 
       // 机体三轴：X / Y / Z
       seg([0, 0, 0], [4.0, 0, 0], '#ff9f5e', 2.8, null, staticG);
@@ -1449,6 +1467,8 @@
         convTxt.textContent = cv >= 0 ? '\u65b9\u4f4d\u7ea6\u5b9a ' + 'ABCD'.charAt(cv) : '';              // 尺寸变化时自动重算（保证居中与放大）
         var rk = (window.KZ && KZ.rangeKm) ? KZ.rangeKm : 200;
         if (rk !== lastRange) { lastRange = rk; drawStatic(); dirty = true; }
+        var _gr = !!(V && V.vehicle && V.vehicle !== 'air');
+        if (_gr !== isGround) { isGround = _gr; drawStatic(); dirty = true; }
         var now = performance.now();
         var cs0 = (V && V.contacts) ? V.contacts : [];
         var sig = cs0.length + ':' + cs0.map(function (c) {

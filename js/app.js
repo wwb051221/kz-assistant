@@ -38,6 +38,7 @@
     maxThrust: 110,
     fAir: true, fGnd: true, fSur: true,
     rangeKm: 200,
+    vehicle: 'auto',
     autoRange: true,
     thrustAuto: true,
     layout: 'auto',
@@ -675,6 +676,7 @@
     markSeg('setLayout', settings.layout || 'auto', 'data-v');
     markSeg('setModel3D', settings.view || 'axes', 'data-v');
     markSeg('setRange', settings.autoRange ? 'auto' : String(settings.rangeKm || 200), 'data-v');
+    markSeg('setVehicle', settings.vehicle || 'auto', 'data-v');
     if (window.KZ) KZ.rangeKm = settings.rangeKm || 200;
     ['fAir', 'fGnd', 'fSur'].forEach(function (k) {
       var v = (k === 'fAir') ? 'air' : (k === 'fGnd' ? 'gnd' : 'sur');
@@ -720,6 +722,14 @@
       settings.modelYaw = 0; settings.modelScale = 1;
       if (Attitude3D.applyUserTransform) Attitude3D.applyUserTransform();
       saveSettings(); syncSettingsUi();
+    });
+    $('setVehicle').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null;
+      if (!b || !b.dataset.v) return;
+      settings.vehicle = b.dataset.v;
+      lastVehicle = '';           // 强制重判断
+      markSeg('setVehicle', settings.vehicle, 'data-v');
+      saveSettings();
     });
     $('setRange').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null;
@@ -870,10 +880,20 @@
     var now = performance.now();
     if (now - lastReadout < 220) return;
     lastReadout = now;
+    var el1 = $('rNose'), el2 = $('rSpd'), el3 = $('rVel');
+    var ev = effectiveVehicle();
+    if (ev !== 'air') {
+      // 地面/舰船：读地面速度、航向，隐藏空速/马赫/迎角
+      var gspd = Math.round((V.g && V.g.speed) || 0);
+      var ghdg = Math.round(C.hdg) % 360;
+      if (el1) el1.textContent = ('00' + ghdg).slice(-3) + '\u00b0';
+      if (el2) el2.textContent = gspd + ' ' + (window.KZ ? KZ.speedUnit() : 'KM/H');
+      if (el3) el3.textContent = (V.vehicle === 'tank' ? 'TANK' : 'SHIP');
+      return;
+    }
     var spd = Math.round(C.ias);
     var hdg = Math.round(C.hdg) % 360;
     var trk = (V.trk >= 0 && now - V.trkAt < 6000) ? Math.round(V.trk) % 360 : hdg;
-    var el1 = $('rNose'), el2 = $('rSpd'), el3 = $('rVel');
     if (el1) el1.textContent = ('00' + hdg).slice(-3) + '\u00b0 / ' + (C.pitch >= 0 ? '+' : '') + C.pitch.toFixed(1) + '\u00b0';
     if (el2) el2.textContent = spd + ' ' + (window.KZ ? KZ.speedUnit() : 'KM/H') + ' · M ' + C.mach.toFixed(2);
     if (el3) el3.textContent = ('00' + trk).slice(-3) + '\u00b0 / \u03b1 ' + C.aoa.toFixed(1) + '\u00b0';
@@ -889,13 +909,19 @@
     themeApi = Themes.build(id, $('gauges'));
   }
 
-  /* 车辆模式：地面/舰船时切换到地面面板，回到飞机时恢复主题 */
+  /* 车辆模式：自动检测 + 手动开关 */
   var lastVehicle = 'air';
+  function effectiveVehicle() {
+    if (settings.vehicle === 'tank') return 'tank';
+    if (settings.vehicle === 'air') return 'air';
+    return V.vehicle;      // auto
+  }
   function syncVehicleMode() {
-    if (V.vehicle === lastVehicle) return;
-    lastVehicle = V.vehicle;
+    var ev = effectiveVehicle();
+    if (ev === lastVehicle) return;
+    lastVehicle = ev;
     var host = $('gauges');
-    if (V.vehicle === 'air') {
+    if (ev === 'air') {
       applyTheme(settings.theme || 'wide');
     } else {
       host.className = '';
@@ -1019,9 +1045,10 @@
     $('badgeAtt').className = 'badge ' + (V.attSrc === 'GAME' ? 'live' : V.attSrc ? 'est' : '');
 
     syncVehicleMode();
+    var _ev = effectiveVehicle();
     var mode;
-    if (V.vehicle === 'tank') mode = 'TANK';
-    else if (V.vehicle === 'ship') mode = 'SHIP';
+    if (_ev === 'tank') mode = 'TANK';
+    else if (_ev === 'ship') mode = 'SHIP';
     else if (V.valid) mode = C.ias > 30 ? 'AIRBORNE' : 'GROUND';
     else if (CFG.mock) mode = 'DEMO';
     else mode = serverOk ? 'HANGAR' : 'STANDBY';
