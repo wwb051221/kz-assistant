@@ -897,20 +897,53 @@ body::after{display:none;}
 @media (min-aspect-ratio: 32/9){
   #stage{ grid-template-columns: min(30%, 760px) minmax(0,1fr); }
 }
-/* 方形 / 竖屏：上下堆叠 */
+/* ============================================================
+   竖屏 / 方形屏优化：压缩顶栏、MFD 占比更大、3D 视图保底可见
+   ============================================================ */
 @media (max-aspect-ratio: 1.05/1){
+  #app{ grid-template-rows: 50px minmax(0,1fr); }
+  #topbar{ padding: 0 12px; }
+  .brandSub{ display: none; }                 /* 竖屏空间紧，隐藏副标题 */
+  .acName{ font-size: 16px; letter-spacing: .1em; }
+  .clock{ font-size: 15px; }
+  .clockSub{ font-size: 9px; }
   #stage{
     grid-template-columns: minmax(0,1fr);
-    grid-template-rows: minmax(0,1.1fr) minmax(0,0.9fr);
+    grid-template-rows: minmax(0,1.08fr) minmax(0,0.92fr);
+    padding: 8px 10px 10px;
+    gap: 8px;
   }
+  #view3d{ min-height: 180px; }               /* 3D 视图保底高度 */
   .v3-hud{ width: max(110px, 13vmin); }
+  .v3-readout{ font-size: .92em; right: 10px; bottom: 10px; }
+  .v3-head{ font-size: 10px; }
+  .lamp{ font-size: 9px; }
+  .strip .sItem b{ font-size: 15px; }
+  .bar-lamps .lamp span{ font-size: 8.5px; }
+  /* 设置面板在竖屏下更紧凑、可滚动 */
+  .set-card{ max-height: 92vh; overflow-y: auto; }
+  .set-row{ grid-template-columns: 74px 1fr; gap: 8px; padding: 10px 0; }
 }
 @media (max-aspect-ratio: 0.75/1){
-  #stage{ grid-template-rows: minmax(0,1.3fr) minmax(0,0.7fr); }
+  #app{ grid-template-rows: 46px minmax(0,1fr); }
+  #stage{ grid-template-rows: minmax(0,1.15fr) minmax(0,0.85fr); }
+  .acName{ font-size: 14px; }
+  .clock{ font-size: 13px; }
+  .badge{ font-size: 8.5px; padding: 1px 5px; }
+  .v3-readout{ font-size: .86em; }
+  .v3-note{ display: none; }                  /* 竖屏窄，去掉右下角提示 */
 }
-/* 窄屏兜底 */
+/* 窄屏兜底（不依赖宽高比） */
 @media (max-width: 1000px){
-  #stage{ grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1.1fr) minmax(0,0.9fr); }
+  #stage{
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: minmax(0,1.08fr) minmax(0,0.92fr);
+    padding: 8px 10px 10px;
+    gap: 8px;
+  }
+  #view3d{ min-height: 180px; }
+  #topbar{ padding: 0 12px; }
+  .brandSub{ display: none; }
 }
 
 /* ============================================================

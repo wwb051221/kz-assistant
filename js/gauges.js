@@ -870,6 +870,8 @@
     var cAcc = calcCell(316, 258, 'accel', false);
     var cEnd = calcCell(28, 338, 'endur', false);
     var cRng = calcCell(316, 338, 'range', false);
+    var cBurn = el('text', { x: 150, y: 370, 'font-size': 11, 'font-family': MONO, fill: '#7f9a86' }, svg);
+    cBurn.textContent = '';
     // 分隔线
     [160, 240, 320].forEach(function (yy) {
       el('line', { x1: 24, y1: yy, x2: 576, y2: yy, stroke: '#1e2a22', 'stroke-width': 1 }, svg);
@@ -1019,10 +1021,12 @@
         if (K2.endur > 0) {
           cEnd.textContent = K2.endur.toFixed(1) + ' min';
           cRng.textContent = Math.round(K2.range) + ' km';
+          cBurn.textContent = K2.burn > 0 ? Math.round(K2.burn) + ' kg/min' : '';
         } else {
           var measuring = (C.fuel > 1) ? T('measuring') : '---';
           cEnd.textContent = measuring;
           cRng.textContent = measuring;
+          cBurn.textContent = '';
         }
 
         /* --- 态势 --- */

@@ -84,13 +84,18 @@
   var fuelHist = [];
   var lastFuelPush = 0;
 
+  function resetFuelHist() { fuelHist.length = 0; lastFuelPush = 0; }
+
   function pushFuel(now, f) {
     if (!(f > 1)) return;
+    // 油量突然上升（加油/换机）→ 清空历史，避免算出假的高燃耗
+    var last = fuelHist.length ? fuelHist[fuelHist.length - 1].f : 0;
+    if (last > 0 && f - last > 20) resetFuelHist();
     if (now - lastFuelPush < 250) return;
     lastFuelPush = now;
     fuelHist.push({ t: now, f: f });
-    while (fuelHist.length && now - fuelHist[0].t > 20000) fuelHist.shift();
-    if (fuelHist.length > 90) fuelHist.shift();
+    while (fuelHist.length && now - fuelHist[0].t > 25000) fuelHist.shift();
+    if (fuelHist.length > 110) fuelHist.shift();
   }
 
   function fuelRate() {
@@ -98,7 +103,7 @@
     if (n < 4) return 0;
     var t0 = fuelHist[0].t;
     var span = (fuelHist[n - 1].t - t0) / 1000;
-    if (span < 4) return 0;                       // 至少 4 秒跨度
+    if (span < 6) return 0;                       // 至少 6 秒跨度
 
     var sx = 0, sy = 0, sxx = 0, sxy = 0;
     for (var i = 0; i < n; i++) {
@@ -151,7 +156,7 @@
     calc.endur = (calc.burn > 0.02 && fuelRaw > 1) ? (fuelRaw / calc.burn) : 0;
     calc.range = calc.endur > 0 ? (calc.endur / 60 * C.tas) : 0;
 
-    calc.fuel = fuelRaw; calc.engN = engN;
+    calc.fuel = fuelRaw; calc.engN = engN; calc.burn = calc.burn || 0;
     if (window.KZ) KZ.calc = calc;
   }
 
@@ -255,6 +260,7 @@
     if (typeof ind.type === 'string' && ind.type) {
       if (ind.type !== V.type) {
         V.type = ind.type;
+        resetFuelHist();
         V.gears = null;
         V.gearSrc = null;
         if (typeof V.gearPct === 'number') V.gear = V.gearPct;
