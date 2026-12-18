@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    app.js — 数据接入 / 风格切换 / 设置 / 3D 模型导入
    数据源：War Thunder 官方本地接口 http://localhost:8111
    ============================================================ */
@@ -68,7 +68,7 @@
     fuel: 0, fuel0: 0, throttle: 0, oil: 0,
     rpm: [0, 0, 0, 0, 0, 0, 0, 0], thr: [0, 0, 0, 0, 0, 0, 0, 0], engCount: 1,
     pitch: 0, roll: 0, hdg: 0,
-    gear: 0, gearPct: null, gearSrc: null, gears: null, flaps: 0, brake: 0,
+    gear: 0, gearPct: null, gearSrc: null, gears: null, flaps: 0, flapPct: null, brake: 0,
     valid: false, type: '', attSrc: '', trk: -1, trkAt: 0, mock: false, contacts: [],
     vehicle: 'air', g: null
   };
@@ -203,6 +203,11 @@
     V.aos = n(s['AoS, deg'], 0);
     V.g = n(s['Ny'], 1);
     if (typeof s['gear, %'] !== 'undefined') V.gearPct = n(s['gear, %'], 0);
+    // 襟翼：/indicators 通常没有 flaps 字段，必须读 /state 的「flaps, %」
+    if (typeof s['flaps, %'] !== 'undefined') {
+      V.flapPct = clamp(n(s['flaps, %'], 0), 0, 100);
+      V.flaps = V.flapPct / 100;
+    }
     V.fuel = n(s['Mfuel, kg'], 0);
     V.fuel0 = n(s['Mfuel0, kg'], 0) || V.fuel0;
 
@@ -254,7 +259,12 @@
       }
     }
     V.gears = gs.length ? gs : null;   // 本轮没给就清掉，避免显示上一架飞机的状态
-    if (typeof ind.flaps !== 'undefined') V.flaps = n(ind.flaps, 0);
+    // 襟翼：优先 /state 的百分比；仅当 state 从未给过时才退回 indicators.flaps
+    if (V.flapPct === null && typeof ind.flaps !== 'undefined') {
+      var fv = n(ind.flaps, 0);
+      if (fv > 1.5) fv /= 100;
+      V.flaps = clamp(fv, 0, 1);
+    }
     if (typeof ind.airbrake_indicator !== 'undefined') V.brake = n(ind.airbrake_indicator, 0);
     if (typeof ind.g_meter !== 'undefined' && !V.g) V.g = n(ind.g_meter, 1);
     if (typeof ind.type === 'string' && ind.type) {
@@ -1009,6 +1019,7 @@
     if (CFG.mock) mockTick(dt);
     if (CFG.fixed) { V.pitch = CFG.fixed[0]; V.roll = CFG.fixed[1]; V.attSrc = 'FIXED'; }
     if (qs.get('gear') !== null) { V.gear = parseFloat(qs.get('gear')) || 0; V.gears = null; }
+    if (qs.get('flaps') !== null) { V.flaps = clamp((parseFloat(qs.get('flaps')) || 0) / 100, 0, 1); }
 
     var k = 1 - Math.exp(-dt / 0.10);
     C.ias = lerp(C.ias, V.ias, k);
@@ -1158,6 +1169,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
-
 
 

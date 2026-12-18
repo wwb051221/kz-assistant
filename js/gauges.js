@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    gauges.js — 拟真仪表（SVG 绘制）
    提供：makeDial / makeCompass / makeBankScale / makeLamps
    ============================================================ */
@@ -948,14 +948,17 @@
     el('text', { x: 24, y: 744, 'font-size': 10, 'font-family': UI, fill: '#7f8f7a' }, svg).textContent = T('aos');
     var aosTxt = el('text', { x: 24, y: 766, 'font-size': 17, 'font-family': NUM, fill: WHT }, svg);
 
-    el('text', { x: 320, y: 744, 'font-size': 10, 'font-family': UI, fill: '#7f8f7a' }, svg).textContent = T('gear');
+    el('text', { x: 300, y: 744, 'font-size': 10, 'font-family': UI, fill: '#7f8f7a' }, svg).textContent = T('gear');
     var gearSq = [];
     [0, 1, 2].forEach(function (i) {
-      var gx = 386 + i * 24;
+      var gx = 350 + i * 24;
       el('rect', { x: gx, y: 728, width: 18, height: 18, rx: 2, fill: '#080b08', stroke: '#223026', 'stroke-width': 1 }, svg);
       gearSq.push(el('rect', { x: gx + 2, y: 730, width: 14, height: 14, rx: 2, fill: '#0d1a10', opacity: .6 }, svg));
     });
-    var gearTxt = el('text', { x: 470, y: 743, 'font-size': 13, 'font-family': NUM, fill: '#5f6f5c' }, svg);
+    var gearTxt = el('text', { x: 424, y: 743, 'font-size': 13, 'font-family': NUM, fill: '#5f6f5c' }, svg);
+
+    el('text', { x: 492, y: 744, 'font-size': 10, 'font-family': UI, fill: '#7f8f7a' }, svg).textContent = T('flaps');
+    var flapTxt = el('text', { x: 534, y: 743, 'font-size': 13, 'font-family': NUM, fill: '#5f6f5c' }, svg);
 
     function refreshUnits() { /* 单位已在数值里体现，无需单独刷新 */ }
     refreshUnits();
@@ -1069,6 +1072,18 @@
         }
         gearTxt.textContent = allDown ? 'DOWN' : (allUp ? 'UP' : 'TRANSIT');
         gearTxt.setAttribute('fill', allDown ? '#93d99b' : (allUp ? '#5f6f5c' : '#d8a95c'));
+
+        var fp = cl(C.flaps, 0, 1) * 100;
+        if (fp < 0.5) {
+          flapTxt.textContent = 'UP';
+          flapTxt.setAttribute('fill', '#5f6f5c');
+        } else if (fp > 99.5) {
+          flapTxt.textContent = 'DOWN';
+          flapTxt.setAttribute('fill', '#93d99b');
+        } else {
+          flapTxt.textContent = Math.round(fp) + '%';
+          flapTxt.setAttribute('fill', '#93d99b');
+        }
       },
       refreshUnits: refreshUnits
     };
@@ -1727,7 +1742,6 @@
     fmt: f
   };
 })(window);
-
 
 
 

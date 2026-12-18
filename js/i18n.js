@@ -24,7 +24,7 @@
       mach: '马赫', vs: '垂直速度', trk: '航迹', fuel: '剩余燃油', aos: '侧滑',
       hdg: '磁航向', thr: '油门', oil: '油温', eng1: '左发', eng2: '右发', single: '单发',
       lamp_gear: '起落架', lamp_flaps: '襟翼', lamp_brake: '减速板', lamp_wep: '加力', lamp_fuel: '燃油', lamp_ovspd: '超速', lamp_stall: '失速', lamp_link: '链接',
-      gear: '起落架', engLeft: '左发', engRight: '右发', nose: '机头', spd: '速度', vel: '矢量'
+      gear: '起落架', flaps: '襟翼', engLeft: '左发', engRight: '右发', nose: '机头', spd: '速度', vel: '矢量'
     },
     en: {
       settings: 'SETTINGS', themeL: 'LAYOUT', modelL: '3D MODEL', viewL: '3D VIEW', sensorL: 'SENSOR', thrustL: 'ENGINE THRUST', thrustU: 'Thrust', tAuto: 'Auto by type', tManual: 'Manual',
@@ -43,7 +43,7 @@
       mach: 'MACH', vs: 'V/S', trk: 'TRK', fuel: 'FUEL', aos: 'AOS',
       hdg: 'HDG', thr: 'THR', oil: 'OIL', eng1: 'ENG 1', eng2: 'ENG 2', single: 'SINGLE',
       lamp_gear: 'GEAR', lamp_flaps: 'FLAPS', lamp_brake: 'AIRBRK', lamp_wep: 'WEP', lamp_fuel: 'FUEL', lamp_ovspd: 'OVERSPD', lamp_stall: 'STALL', lamp_link: 'LINK',
-      gear: 'GEAR', engLeft: 'ENG L', engRight: 'ENG R', nose: 'NOSE', spd: 'SPD', vel: 'VEL'
+      gear: 'GEAR', flaps: 'FLAPS', engLeft: 'ENG L', engRight: 'ENG R', nose: 'NOSE', spd: 'SPD', vel: 'VEL'
     },
     ru: {
       settings: 'НАСТРОЙКИ', themeL: 'ИНДИКАЦИЯ', modelL: '3D МОДЕЛЬ', viewL: '3D ВИД', sensorL: 'ДАТЧИК', thrustL: 'ТЯГА', thrustU: 'Тяга', tAuto: 'Авто по типу', tManual: 'Вручную',
@@ -62,7 +62,7 @@
       mach: 'ЧИСЛО М', vs: 'ВАР', trk: 'ПУТЬ', fuel: 'ТОПЛИВО', aos: 'СКОЛЬЖ',
       hdg: 'КУРС', thr: 'РУД', oil: 'МАСЛО', eng1: 'ЛЕВ', eng2: 'ПРАВ', single: 'ОДИН',
       lamp_gear: 'ШАССИ', lamp_flaps: 'ЗАКР', lamp_brake: 'ТОРМ', lamp_wep: 'ФОРС', lamp_fuel: 'ТОПЛ', lamp_ovspd: 'СКОР', lamp_stall: 'СРЫВ', lamp_link: 'СВЯЗЬ',
-      gear: 'ШАССИ', engLeft: 'ЛЕВ', engRight: 'ПРАВ', nose: 'НОС', spd: 'СКОР', vel: 'ВЕКТ'
+      gear: 'ШАССИ', flaps: 'ЗАКР', engLeft: 'ЛЕВ', engRight: 'ПРАВ', nose: 'НОС', spd: 'СКОР', vel: 'ВЕКТ'
     }
   };
 
