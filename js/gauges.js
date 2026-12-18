@@ -1287,7 +1287,7 @@
     var convTxt = el('text', { x: 18, y: 560, 'font-size': 10,
       'font-family': 'WT Mono, Consolas, monospace', fill: '#5f7f6a' }, svg);
     convTxt.textContent = '';
-    var angTxt = el('text', { x: 18, y: 46, 'font-size': 11,
+    var angTxt = el('text', { x: 18, y: 80, 'font-size': 11,
       'font-family': 'WT Mono, Consolas, monospace', fill: '#8fa39a' }, svg);
     angTxt.textContent = '';
     function clear(g) { while (g.firstChild) g.removeChild(g.firstChild); }
@@ -1412,7 +1412,7 @@
       });
 
       // 操作提示
-      el('text', { x: 18, y: 26, 'font-size': 10, 'font-family': 'WT Mono, Consolas, monospace', fill: '#4f6a58' }, staticG)
+      el('text', { x: 18, y: 60, 'font-size': 10, 'font-family': 'WT Mono, Consolas, monospace', fill: '#4f6a58' }, staticG)
         .textContent = T('dragHint');
     }
     drawStatic();
@@ -1572,11 +1572,18 @@
         var spd = Math.max(0, C.tas);
         var L = Math.max(0.55, Math.min(2.9, spd / 380));
 
-        // 速度矢量与机体三轴的夹角（∠VX / ∠VY / ∠VZ）
+        // 机身轴线（机头 +Y）与速度系三轴的夹角：X'/Y'/Z'
+        // 速度系：Y' = 速度方向，Z' = 机体上方向在垂直于速度的平面内的投影，X' = Y' × Z'
         function angDeg(c) { var v2 = Math.max(-1, Math.min(1, c)); return Math.acos(v2) * 180 / Math.PI; }
+        var vd = vdir;                                  // 单位向量
+        var dz = vd[2];                                 // Z_body · vdir
+        var zpx = -dz * vd[0], zpy = -dz * vd[1], zpz = 1 - dz * vd[2];
+        var zl = Math.sqrt(zpx * zpx + zpy * zpy + zpz * zpz) || 1;
+        zpx /= zl; zpy /= zl; zpz /= zl;
+        var xpy = vd[2] * zpx - vd[0] * zpz;            // X' = Y' × Z' 的 Y 分量
         angTxt.textContent = spd >= 30
-          ? '\u2220X ' + angDeg(vdir[0]).toFixed(1) + '\u00b0   \u2220Y ' + angDeg(vdir[1]).toFixed(1) +
-            '\u00b0   \u2220Z ' + angDeg(vdir[2]).toFixed(1) + '\u00b0'
+          ? '\u673a\u8eab-X ' + angDeg(xpy).toFixed(1) + '\u00b0   \u673a\u8eab-Y ' +
+            angDeg(vd[1]).toFixed(1) + '\u00b0   \u673a\u8eab-Z ' + angDeg(zpy).toFixed(1) + '\u00b0'
           : '';
         var tip = [vdir[0] * L, vdir[1] * L, vdir[2] * L];
 
